@@ -17,12 +17,12 @@ const p={w:26,h:40,face:1,ch:'hank',mx:5},gr={on:0,fly:0};
 function newGun(t){return{type:t,ammo:GD[t].ammo}}
 function reset(){lvl=1;kills=0;p.hp=5;p.gun=null;state='play';gen()}
 function gen(){S=[];E=[];I=[];B=[];PT=[];D=[];LB=[];LW=3600+lvl*400;let x=-200;
- while(x<LW+300){const w=300+rnd()*500|0;S.push({x,y:480,w,h:500,g:1});x+=w;if(x<LW-300)x+=100+rnd()*90}
+ S.push({x:-200,y:480,w:LW+700,h:500,g:1});
  S.push({x:LW-400,y:480,w:1000,h:500,g:1});S.push({x:-240,y:-600,w:40,h:1600});S.push({x:LW+380,y:-600,w:40,h:1600});
  for(let x=380;x<LW-200;x+=250+rnd()*200)S.push({x,y:290+rnd()*130|0,w:100+rnd()*120|0,h:22,g:1,f:1});
  for(let x=250;x<LW;x+=230+rnd()*160)S.push({x,y:175+rnd()*55|0,w:80+rnd()*60|0,h:30,c:1});
- const c=S.filter(s=>s.g&&s.w>140&&s.x>650&&s.x<LW-300);
- for(let i=0;i<7+lvl*3;i++){const s=pick(c);E.push(mkE(s.x+30+rnd()*(s.w-60),s.y-60))}
+ const c=S.filter(s=>s.f&&s.w>100&&s.x>650&&s.x<LW-300);
+ for(let i=0;i<7+lvl*3;i++){const s=rnd()<.35&&c.length?pick(c):null;E.push(s?mkE(s.x+30+rnd()*(s.w-60),s.y-60):mkE(650+rnd()*(LW-950),420))}
  if(p.ch!='kat')I.push({x:420,y:380,vy:0,t:'pistol',a:8});
  Object.assign(p,{x:60,y:400,vx:0,vy:0,sw:0,cd:0,inv:0,coy:0,jb:0,sq:0,t:0,fl:0,ground:0});if(!p.hp||p.hp<1)p.hp=5;gr.on=gr.fly=0;safe={x:60,y:400};msgT=2;cam.x=0;cam.y=0}
 function mkE(x,y){const gun=rnd()<Math.min(.8,.4+lvl*.08)?newGun(pick(['pistol','pistol','shotgun','smg'])):null;return{x,y,w:26,h:40,vx:0,vy:0,hp:1,face:-1,dir:rnd()<.5?1:-1,t:rnd()*9,cd:1,wind:0,sw:0,fl:0,gun,burst:0,bt:0,ground:0,col:gun?'#3d4a3a':'#5a2a2a',eye:gun?'#ffa43a':'#ff3030'}}
@@ -55,7 +55,7 @@ function snapT(){const mx=M.x/Z+cam.x,my=M.y/Z+cam.y,px=p.x+13,py=p.y+18;let b=n
 function snap(a){const t=snapT();return t?Math.atan2(t[1]-(p.y+18),t[0]-(p.x+13)):a}
 function aim(){return Math.atan2(M.y/Z+cam.y-(p.y+20),M.x/Z+cam.x-(p.x+13+p.face*4))}
 function update(dt){
- if(hs>0){hs-=dt;dt*=.08}let ts=1;for(const b of B)if(b.team=='e'){const bx=p.x+13-b.x,by=p.y+20-b.y;if(bx*bx+by*by<90000*(1+.4*(U.slow||0))&&b.vx*bx+b.vy*by>0){ts=Math.max(.08,.22-.04*(U.slow||0));break}}tsc=lerp(tsc,ts,Math.min(1,14*dt));const wd=dt*tsc;dt*=Math.min(1,tsc*2.6);
+ if(hs>0){hs-=dt;dt*=.08}let ts=1;for(const b of B)if(b.team=='e'){const bx=p.x+13-b.x,by=p.y+20-b.y;}tsc=lerp(tsc,ts,Math.min(1,14*dt));const wd=dt*tsc;dt*=Math.min(1,tsc*2.6);
  p.t+=dt;p.inv-=dt;p.fl-=dt;p.cd-=dt;p.sq=Math.max(0,p.sq-dt*4);msgT-=dt;redF-=dt;shake*=.88;kick.x*=.8;kick.y*=.8;gf*=.8;p.rk=Math.max(0,(p.rk||0)-dt*7);
  const a=aim();p.face=Math.cos(a)>=0?1:-1;
  const dir=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),sp=270*(1+.12*(U.spd||0))*(loot?.88:1);
@@ -234,7 +234,7 @@ function loop(t){let dt=Math.min(.033,(t-last)/1000);last=t;if(state=='play')upd
  P.j=P.e=P.l=P.r=P.s=0;draw();requestAnimationFrame(loop)}
 // ===== modes / roguelike / polish =====
 const UR='#b3121a',MODES=[['inf','INFINITE','ENDLESS WAVES'],['heist','HEIST','CRACK THE VAULT'],['rogue','ROGUELIKE','PERMADEATH + UPGRADES'],['run','CAMPAIGN','FIGHT TO THE FLAG']],
-UPG=[['hp','TOUGH','+1 MAX HEALTH'],['spd','FLEET','+12% SPEED'],['fr','TRIGGER HAPPY','FIRE RATE UP'],['ammo','DEEP POCKETS','+50% AMMO'],['vamp','BLOODTHIRST','HEAL ON KILLS'],['slam','GROUND POUND','BIGGER SLAM'],['reel','WINCH','FASTER GRAPPLE'],['slow','FOCUS','LONGER BULLET TIME'],['parry','TIMING','WIDER PARRY'],['chain','BLAST','KILLS HURT NEARBY']];
+UPG=[['hp','TOUGH','+1 MAX HEALTH'],['spd','FLEET','+12% SPEED'],['fr','TRIGGER HAPPY','FIRE RATE UP'],['ammo','DEEP POCKETS','+50% AMMO'],['vamp','BLOODTHIRST','HEAL ON KILLS'],['slam','GROUND POUND','BIGGER SLAM'],['reel','WINCH','FASTER GRAPPLE'],['luck','SCAVENGER','MORE MEDKITS'],['parry','TIMING','WIDER PARRY'],['chain','BLAST','KILLS HURT NEARBY']];
 let mode='run',menuMode='run',U={},score=0,combo=0,comboT=0,wave=0,waveT=0,vault=null,loot=0,heistT=0,fade=0,FT=[],callT=0,callTx='',hm=0,footT=0,hov='',upC=[],bannerT=0,bannerTx='',best={};
 try{best=JSON.parse(localStorage.getItem('sns')||'{}')}catch(e){}
 function saveBest(){try{best[mode]=Math.max(best[mode]||0,score);localStorage.setItem('sns',JSON.stringify(best))}catch(e){}}
@@ -260,7 +260,7 @@ function alarmSpawn(n){for(let i=0;i<n;i++)spawnE()}
 function onKill(e,dir){combo++;comboT=3.2;const pts=100*Math.min(combo,10);score+=pts;FT.push({x:e.x+13,y:e.y-6,t:'+'+pts,l:1.1,c:combo>3?'#ffd23f':'#fff'});
  const cs={3:'TRIPLE KILL',5:'RAMPAGE',8:'UNSTOPPABLE',12:'MASSACRE'};if(cs[combo])callout(cs[combo]);
  if(U.vamp&&kills%Math.max(2,7-U.vamp)==0)p.hp=Math.min(p.mx,p.hp+1);
- if(rnd()<.1)I.push({x:e.x+13,y:e.y+10,vy:-300,t:'med',a:0});
+ if(rnd()<.1+.08*(U.luck||0))I.push({x:e.x+13,y:e.y+10,vy:-300,t:'med',a:0});
  if(U.chain)for(const o of E)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<60+30*U.chain)hurtE(o,2,dir,'slam')}
 function levelDone(){snd(500,.3,'triangle',.07,500);score+=500*lvl;
  if(mode=='rogue'){const a=UPG.slice();upC=[];while(upC.length<3)upC.push(a.splice(rnd()*a.length|0,1)[0]);state='upgrade'}
